@@ -61,7 +61,7 @@ async function manda(x){x=x.trim();if(!x||ocupada||!cod)return;clearTimeout(relo
  const pedido=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:cod,unidade:u,historico:h})}).then(q=>q.json()).catch(()=>({ok:false,texto:'Não consegui responder agora. Confira a internet e mande de novo.'}));
  await dorme(sorte(4000,9000));if(v!==vez)return;
  const w=el('b ela pt');w.innerHTML='<i></i><i></i><i></i>';w.setAttribute('aria-label','Lorena está digitando');m.append(w);desce();
- let r=await pedido;if(v!==vez)return;
+ let r=await pedido;if(v!==vez)return;if(!r||(!r.ok&&!r.texto))r={ok:false,texto:'Não consegui responder agora. Mande de novo, por favor.'};
  if(r.ok){const alvo=sorte(20000,32000)+Math.min((r.texto||'').length*25,12000);await dorme(alvo-(Date.now()-t0));if(v!==vez)return}
  w.remove();const d=mostra(r);
  if(r.ok)h.push({role:'assistant',content:r.texto});else{h.pop();t.value=x}
