@@ -33,7 +33,7 @@ form button{border:0;border-radius:12px;background:var(--mata);color:#fff;font:i
 <div class="un" role="group" aria-label="Pousada"><span>O cliente chamou no WhatsApp de qual pousada?</span>
 <button type="button" data-u="plus">Plus</button><button type="button" data-u="oficial">Oficial</button><button type="button" data-u="container">Container</button><button type="button" data-u="central">Central</button></div>
 <main id="m" aria-live="polite"></main>
-<form id="f"><textarea id="t" rows="1" maxlength="1500" placeholder="Escreva como se fosse um cliente" aria-label="Mensagem"></textarea><button id="e">Enviar</button></form>
+<form id="f"><textarea id="t" rows="1" maxlength="1500" placeholder="Escreva a mensagem" aria-label="Mensagem"></textarea><button id="e">Enviar</button></form>
 </div><script>
 const API='https://n8n.fernandotebas.com.br/webhook/lorena-teste',cod=new URLSearchParams(location.hash.slice(1)).get('c')||'';
 const $=i=>document.getElementById(i),m=$('m'),t=$('t'),EX=['Quanto é a suíte com hidro?','Tem vaga de sábado para domingo?','Vocês têm day use?','Posso levar meu cachorro?'];
