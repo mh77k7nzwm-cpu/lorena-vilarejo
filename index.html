@@ -35,16 +35,23 @@ form button{border:0;border-radius:12px;background:var(--mata);color:#fff;font:i
 </div><script>
 const API='https://n8n.fernandotebas.com.br/webhook/lorena-teste',cod=new URLSearchParams(location.hash.slice(1)).get('c')||'';
 const $=i=>document.getElementById(i),m=$('m'),t=$('t'),EX=['Quanto é a suíte com hidro?','Tem vaga de sábado para domingo?','Vocês têm day use?','Posso levar meu cachorro?'];
-let u='plus',h=[],vez=0,ocupada=false;
+let u='plus',h=[],vez=0,ocupada=false,relogio=null,retomadas=0,passou=false;
+const ESPERA=[2*60e3,6*60e3];
 const el=(c,x)=>{const d=document.createElement('div');d.className=c;if(x)d.textContent=x;return d};
 const desce=()=>{m.scrollTop=m.scrollHeight};
 function rico(d,x){x.split(/(https?:\/\/[^\s)]+)/).forEach((p,i)=>{if(i%2){const f=/drive\.google/.test(p),a=document.createElement('a');a.href=p;a.target='_blank';a.rel='noopener noreferrer';a.textContent=f?'Ver fotos':p.replace(/^https?:\/\//,'');d.append(a)}
  else p.replace(/Fotos:\s*$/,'').split(/\*([^*\n]+)\*/).forEach((s,j)=>{if(j%2){const b=document.createElement('strong');b.textContent=s;d.append(b)}else d.append(s)})})}
-function zera(){vez++;h=[];ocupada=false;$('e').disabled=false;m.replaceChildren();
- const p=document.createElement('p');p.className='av2';p.textContent='Escreva como um cliente escreveria. As vagas e os preços vêm do site de reservas na hora. Nada aqui vira reserva, e ninguém da equipe é avisado. Use nome e CPF inventados.';m.append(p);
+function zera(){vez++;h=[];ocupada=false;clearTimeout(relogio);retomadas=0;passou=false;$('e').disabled=false;m.replaceChildren();
+ const p=document.createElement('p');p.className='av2';p.textContent='Escreva como um cliente escreveria. As vagas e os preços vêm do site de reservas na hora. Nada aqui vira reserva, e ninguém da equipe é avisado. Use nome e CPF inventados. Se você parar de responder, ela chama de novo: aqui em 2 e 6 minutos; no WhatsApp, em umas 3 e 22 horas.';m.append(p);
  if(!cod){m.append(el('b ela','Este link está incompleto. Peça o link de teste de novo.'));$('e').disabled=true;return}
  const x=el('ex');EX.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>manda(q);x.append(b)});m.append(x)}
-async function manda(x){x=x.trim();if(!x||ocupada||!cod)return;ocupada=true;$('e').disabled=true;const v=vez;
+function agenda(){clearTimeout(relogio);if(passou||retomadas>=2||!h.length)return;relogio=setTimeout(retoma,ESPERA[retomadas])}
+async function retoma(){if(ocupada||passou)return;ocupada=true;const v=vez;
+ const w=el('b ela pt');w.innerHTML='<i></i><i></i><i></i>';w.setAttribute('aria-label','Lorena está digitando');m.append(w);desce();
+ let r;try{const q=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:cod,unidade:u,etapa:'retomada',historico:h})});r=await q.json()}catch{r={ok:false}}
+ await new Promise(f=>setTimeout(f,6000));if(v!==vez)return;w.remove();ocupada=false;retomadas++;
+ if(r.ok&&r.texto){const d=el('b ela');rico(d,r.texto);m.append(d);h.push({role:'assistant',content:r.texto});desce();agenda()}else{retomadas=2}}
+async function manda(x){x=x.trim();if(!x||ocupada||!cod)return;clearTimeout(relogio);retomadas=0;ocupada=true;$('e').disabled=true;const v=vez;
  m.querySelector('.ex')?.remove();m.append(el('b eu',x));h.push({role:'user',content:x});
  desce();const t0=Date.now(),sorte=(a,b)=>a+Math.random()*(b-a),dorme=ms=>new Promise(f=>setTimeout(f,Math.max(0,ms)));
  const pedido=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:cod,unidade:u,historico:h})}).then(q=>q.json()).catch(()=>({ok:false,texto:'Não consegui responder agora. Confira a internet e mande de novo.'}));
@@ -55,7 +62,8 @@ async function manda(x){x=x.trim();if(!x||ocupada||!cod)return;ocupada=true;$('e
  w.remove();const d=el('b ela');rico(d,r.texto||'');m.append(d);
  if(r.ok)h.push({role:'assistant',content:r.texto});else{h.pop();t.value=x}
  if(r.setor||r.nota){const e=document.createElement('details');e.className='eq';const s=document.createElement('summary');s.textContent='Aqui a conversa passa para a equipe'+(r.setor?' ('+r.setor+')':'')+'. Ver o recado que ela recebe';const p=document.createElement('p');p.textContent=r.nota||'Sem recado.';e.append(s,p);m.append(e)}
- ocupada=false;$('e').disabled=false;d.scrollIntoView({block:'start'})}
+ if(r.setor)passou=true;
+ ocupada=false;$('e').disabled=false;d.scrollIntoView({block:'start'});if(r.ok)agenda()}
 $('f').onsubmit=e=>{e.preventDefault();const x=t.value;if(ocupada)return;t.value='';t.style.height='';manda(x)};
 t.oninput=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('f').requestSubmit()}};
