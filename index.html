@@ -65,7 +65,7 @@ async function manda(x){x=x.trim();if(!x||ocupada||!cod)return;clearTimeout(relo
  if(r.ok){const alvo=sorte(20000,32000)+Math.min((r.texto||'').length*25,12000);await dorme(alvo-(Date.now()-t0));if(v!==vez)return}
  w.remove();const d=mostra(r);
  if(r.ok)h.push({role:'assistant',content:r.texto});else{h.pop();t.value=x}
- if(r.setor||r.nota){const e=document.createElement('details');e.className='eq';const s=document.createElement('summary');s.textContent='Aqui a conversa passa para a equipe'+(r.setor?' ('+r.setor+')':'')+'. Ver o recado que ela recebe';const p=document.createElement('p');p.textContent=r.nota||'Sem recado.';e.append(s,p);m.append(e)}
+ if(r.setor||r.nota){const e=document.createElement('details');e.className='eq';const s=document.createElement('summary');s.textContent=r.setor?'Aqui a conversa passa para a equipe ('+r.setor+'). Ver o recado que ela recebe':'Aviso interno para a equipe (a conversa segue com a Lorena). Ver o aviso';const p=document.createElement('p');p.textContent=r.nota||'Sem recado.';e.append(s,p);m.append(e)}
  if(r.setor)passou=true;
  ocupada=false;$('e').disabled=false;d.scrollIntoView({block:'start'});if(r.ok)agenda()}
 $('f').onsubmit=e=>{e.preventDefault();const x=t.value;if(ocupada)return;t.value='';t.style.height='';manda(x)};
