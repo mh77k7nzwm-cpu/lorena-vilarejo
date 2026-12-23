@@ -28,15 +28,22 @@ form{display:flex;gap:8px;padding:10px 16px calc(10px + env(safe-area-inset-bott
 textarea{flex:1;font:inherit;border:1px solid var(--linha);border-radius:12px;padding:11px 14px;resize:none;max-height:130px;background:#fff;color:inherit}
 form button{border:0;border-radius:12px;background:var(--mata);color:#fff;font:inherit;font-weight:600;padding:0 18px;min-height:46px;cursor:pointer}form button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--ocre);outline-offset:2px}
+form #mic{flex:none;width:46px;padding:0;background:#fff;color:var(--mata);border:1px solid var(--linha);display:grid;place-items:center}form #mic.on{background:#b3261e;border-color:#b3261e;color:#fff}
+.gr{display:flex;align-items:center;gap:10px;padding:8px 16px;border-top:1px solid var(--linha);font-size:14px;color:var(--tinta)}.gr[hidden]{display:none}
+.gr i{width:10px;height:10px;border-radius:50%;background:#b3261e;animation:p 1.2s infinite}.gr span{flex:1;font-variant-numeric:tabular-nums}
+.gr button{font:inherit;font-size:14px;min-height:40px;padding:0 14px;border-radius:8px;border:1px solid var(--linha);background:#fff;color:var(--tinta);cursor:pointer}
+.eu audio{display:block;width:240px;max-width:100%;height:40px}.tr{margin:6px 0 0;font-size:13px;color:var(--suave);white-space:pre-wrap}
 .fo{align-self:flex-start;max-width:86%;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--ela);padding:4px;border-radius:14px;border-bottom-left-radius:4px}.fo a{display:block}.fo img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;display:block;background:#e5e0d6}
 </style></head><body><div class="app">
 <header><div class="av" aria-hidden="true">L</div><div><h1>Lorena</h1><p id="st">Reservas, Pousadas Vilarejo</p></div><select id="un" aria-label="Por qual número a pessoa chegou"><option value="central">Central</option><option value="plus">Plus</option><option value="oficial">Oficial</option><option value="container">Container</option></select><button id="novo" type="button">Recomeçar</button></header>
 <main id="m" aria-live="polite"></main>
-<form id="f"><textarea id="t" rows="1" maxlength="1500" placeholder="Escreva a mensagem" aria-label="Mensagem"></textarea><button id="e">Enviar</button></form>
+<div class="gr" id="gr" hidden><i aria-hidden="true"></i><span id="gs" role="status">Gravando 0:00</span><button id="gx" type="button">Cancelar</button></div>
+<form id="f"><textarea id="t" rows="1" maxlength="1500" placeholder="Escreva a mensagem" aria-label="Mensagem"></textarea><button id="mic" type="button" aria-label="Gravar áudio" title="Gravar áudio"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><button id="e">Enviar</button></form>
 </div><script>
 const API='https://n8n.fernandotebas.com.br/webhook/lorena-teste',cod=new URLSearchParams(location.hash.slice(1)).get('c')||'';
 const $=i=>document.getElementById(i),m=$('m'),t=$('t'),EX=['Quanto é a suíte com hidro?','Tem vaga de sábado para domingo?','Vocês têm day use?','Posso levar meu cachorro?'];
-let u='central',h=[],vez=0,ocupada=false,relogio=null,retomadas=0,passou=false;
+let u='central',h=[],vez=0,ocupada=false,relogio=null,retomadas=0,passou=false,rec=null,pedacos=[],gt=null,g0=0,cancela=false;
+const mic=$('mic');
 const ESPERA=[2*60e3,6*60e3];
 const el=(c,x)=>{const d=document.createElement('div');d.className=c;if(x)d.textContent=x;return d};
 const desce=()=>{m.scrollTop=m.scrollHeight};
@@ -45,8 +52,8 @@ function rico(d,x){x.split(/(https?:\/\/[^\s)]+)/).forEach((p,i)=>{if(i%2){const
 function mostra(r){const ps=(r.partes&&r.partes.length)?r.partes:[{tipo:'texto',texto:r.texto||''}];let pri=null;
  for(const q of ps){let d;if(q.tipo==='fotos'){d=el('fo');q.urls.forEach(u=>{const a=document.createElement('a');a.href=u;a.target='_blank';a.rel='noopener noreferrer';const i=document.createElement('img');i.src=u;i.alt='Foto da suíte';i.loading='lazy';i.onload=desce;a.append(i);d.append(a)})}else{d=el('b ela');rico(d,q.texto)}m.append(d);pri=pri||d}
  return pri}
-function zera(){vez++;h=[];ocupada=false;clearTimeout(relogio);retomadas=0;passou=false;$('e').disabled=false;m.replaceChildren();
- const p=document.createElement('p');p.className='av2';p.textContent='Escreva como um cliente escreveria. As vagas e os preços vêm do site de reservas na hora. Nada aqui vira reserva, e ninguém da equipe é avisado. Use nome e CPF inventados. Se você parar de responder, ela chama de novo: aqui em 2 e 6 minutos; no WhatsApp, em umas 3 e 22 horas.';m.append(p);
+function zera(){vez++;if(rec){cancela=true;try{rec.stop()}catch{}}h=[];ocupada=false;mic.disabled=false;clearTimeout(relogio);retomadas=0;passou=false;$('e').disabled=false;m.replaceChildren();
+ const p=document.createElement('p');p.className='av2';p.textContent='Escreva ou mande áudio (botão do microfone) como um cliente faria. As vagas e os preços vêm do site de reservas na hora. Ao passar os dados, ela lança uma pré-reserva de teste no AppReservas (com asterisco no nome), que o sistema cancela em 24 horas, e gera o Pix ou o link de cartão. Ninguém da equipe é avisado. Use nome inventado. Se você parar de responder, ela chama de novo: aqui em 2 e 6 minutos; no WhatsApp, em umas 3 e 22 horas.';m.append(p);
  if(!cod){m.append(el('b ela','Este link está incompleto. Peça o link de teste de novo.'));$('e').disabled=true;return}
  const x=el('ex');EX.forEach(q=>{const b=document.createElement('button');b.type='button';b.textContent=q;b.onclick=()=>manda(q);x.append(b)});m.append(x)}
 function agenda(){clearTimeout(relogio);if(passou||retomadas>=2||!h.length)return;relogio=setTimeout(retoma,ESPERA[retomadas])}
@@ -55,19 +62,40 @@ async function retoma(){if(ocupada||passou)return;ocupada=true;const v=vez;
  let r;try{const q=await fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:cod,unidade:u,etapa:'retomada',historico:h})});r=await q.json()}catch{r={ok:false}}
  await new Promise(f=>setTimeout(f,6000));if(v!==vez)return;w.remove();ocupada=false;retomadas++;
  if(r.ok&&r.texto){mostra(r);h.push({role:'assistant',content:r.texto});desce();agenda()}else{retomadas=2}}
-async function manda(x){x=x.trim();if(!x||ocupada||!cod)return;clearTimeout(relogio);retomadas=0;ocupada=true;$('e').disabled=true;const v=vez;
- m.querySelector('.ex')?.remove();m.append(el('b eu',x));h.push({role:'user',content:x});
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=no;r.readAsDataURL(b)});
+const aviso=x=>{const p=document.createElement('p');p.className='av2';p.textContent=x;m.append(p);desce()};
+async function manda(x,au){x=(x||'').trim();if((!x&&!au)||ocupada||!cod)return;clearTimeout(relogio);retomadas=0;ocupada=true;$('e').disabled=true;mic.disabled=true;const v=vez;let bol=null;
+ m.querySelector('.ex')?.remove();
+ if(au){bol=el('b eu');const a=document.createElement('audio');a.controls=true;a.preload='metadata';a.src=URL.createObjectURL(au.blob);const tr=document.createElement('p');tr.className='tr';tr.textContent='Transcrevendo o áudio…';bol.append(a,tr);m.append(bol)}
+ else{m.append(el('b eu',x));h.push({role:'user',content:x})}
+ const corpo={codigo:cod,unidade:u,historico:h};
+ if(au){try{corpo.audio={b64:await b64(au.blob),mime:au.mime}}catch{corpo.audio={b64:'',mime:au.mime}}}
  desce();const t0=Date.now(),sorte=(a,b)=>a+Math.random()*(b-a),dorme=ms=>new Promise(f=>setTimeout(f,Math.max(0,ms)));
- const pedido=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({codigo:cod,unidade:u,historico:h})}).then(q=>q.json()).catch(()=>({ok:false,texto:'Não consegui responder agora. Confira a internet e mande de novo.'}));
+ const pedido=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}).then(q=>q.json()).catch(()=>({ok:false,texto:'Não consegui responder agora. Confira a internet e mande de novo.'}));
  await dorme(sorte(4000,9000));if(v!==vez)return;
  const w=el('b ela pt');w.innerHTML='<i></i><i></i><i></i>';w.setAttribute('aria-label','Lorena está digitando');m.append(w);desce();
  let r=await pedido;if(v!==vez)return;if(!r||(!r.ok&&!r.texto))r={ok:false,texto:'Não consegui responder agora. Mande de novo, por favor.'};
+ if(au){const tx=(r.transcricao||'').trim();bol.querySelector('.tr').textContent=tx?'O que a Lorena ouviu: '+tx:(r.ok?'Não deu para transcrever este áudio.':'O áudio não foi enviado.');if(r.ok)h.push({role:'user',content:tx?'[áudio transcrito] '+tx:'[áudio que não deu para ouvir]'});desce()}
  if(r.ok){const alvo=sorte(20000,32000)+Math.min((r.texto||'').length*25,12000);await dorme(alvo-(Date.now()-t0));if(v!==vez)return}
  w.remove();const d=mostra(r);
- if(r.ok)h.push({role:'assistant',content:r.texto});else{h.pop();t.value=x}
+ if(r.ok)h.push({role:'assistant',content:r.texto});else if(!au){h.pop();t.value=x}
  if(r.setor||r.nota){const e=document.createElement('details');e.className='eq';const s=document.createElement('summary');s.textContent=r.setor?'Aqui a conversa passa para a equipe ('+r.setor+'). Ver o recado que ela recebe':'Aviso interno para a equipe (a conversa segue com a Lorena). Ver o aviso';const p=document.createElement('p');p.textContent=r.nota||'Sem recado.';e.append(s,p);m.append(e)}
  if(r.setor)passou=true;
- ocupada=false;$('e').disabled=false;d.scrollIntoView({block:'start'});if(r.ok)agenda()}
+ ocupada=false;$('e').disabled=false;mic.disabled=false;d.scrollIntoView({block:'start'});if(r.ok)agenda()}
+function fimGrav(){clearInterval(gt);mic.classList.remove('on');mic.setAttribute('aria-label','Gravar áudio');$('gr').hidden=true;$('e').disabled=ocupada;rec=null}
+async function grava(){if(rec){rec.stop();return}if(ocupada||!cod)return;
+ if(!navigator.mediaDevices||!window.MediaRecorder){aviso('Este navegador não grava áudio aqui. Abra o link no Chrome ou no Safari.');return}
+ let s;try{s=await navigator.mediaDevices.getUserMedia({audio:true})}catch{aviso('Não consegui usar o microfone. Libere o microfone para esta página no navegador e toque de novo.');return}
+ if(ocupada||rec){s.getTracks().forEach(k=>k.stop());return}
+ const tipo=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg;codecs=opus'].find(x=>MediaRecorder.isTypeSupported(x))||'';
+ let r;try{r=new MediaRecorder(s,tipo?{mimeType:tipo}:{})}catch{s.getTracks().forEach(k=>k.stop());aviso('Não consegui começar a gravação. Tente de novo.');return}
+ rec=r;pedacos=[];cancela=false;clearTimeout(relogio);
+ r.ondataavailable=e=>{if(e.data&&e.data.size)pedacos.push(e.data)};
+ r.onstop=()=>{s.getTracks().forEach(k=>k.stop());const seg=(Date.now()-g0)/1000,mime=r.mimeType||tipo||'audio/webm',b=new Blob(pedacos,{type:mime}),fora=cancela;fimGrav();
+  if(fora){agenda();return}if(seg<1||!b.size){aviso('O áudio ficou curto demais. Grave de novo.');agenda();return}manda('',{blob:b,mime})};
+ r.start();g0=Date.now();mic.classList.add('on');mic.setAttribute('aria-label','Parar e enviar o áudio');$('gr').hidden=false;$('e').disabled=true;$('gs').textContent='Gravando 0:00. Toque no microfone para enviar.';
+ gt=setInterval(()=>{const n=Math.floor((Date.now()-g0)/1000);$('gs').textContent='Gravando '+Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+'. Toque no microfone para enviar.';if(n>=120&&rec)rec.stop()},250)}
+mic.onclick=grava;$('gx').onclick=()=>{if(rec){cancela=true;rec.stop()}};
 $('f').onsubmit=e=>{e.preventDefault();const x=t.value;if(ocupada)return;t.value='';t.style.height='';manda(x)};
 t.oninput=()=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 t.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&matchMedia('(pointer:fine)').matches){e.preventDefault();$('f').requestSubmit()}};
