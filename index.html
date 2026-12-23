@@ -72,11 +72,11 @@ async function manda(x,au){x=(x||'').trim();if((!x&&!au)||ocupada||!cod)return;c
  if(au){try{corpo.audio={b64:await b64(au.blob),mime:au.mime}}catch{corpo.audio={b64:'',mime:au.mime}}}
  desce();const t0=Date.now(),sorte=(a,b)=>a+Math.random()*(b-a),dorme=ms=>new Promise(f=>setTimeout(f,Math.max(0,ms)));
  const pedido=fetch(API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corpo)}).then(q=>q.json()).catch(()=>({ok:false,texto:'Não consegui responder agora. Confira a internet e mande de novo.'}));
- await dorme(pri?sorte(2000,3500):sorte(4000,9000));if(v!==vez)return;
+ await dorme(pri?sorte(2000,3500):sorte(3000,6000));if(v!==vez)return;
  const w=el('b ela pt');w.innerHTML='<i></i><i></i><i></i>';w.setAttribute('aria-label','Lorena está digitando');m.append(w);desce();
  let r=await pedido;if(v!==vez)return;if(!r||(!r.ok&&!r.texto))r={ok:false,texto:'Não consegui responder agora. Mande de novo, por favor.'};
  if(au){const tx=(r.transcricao||'').trim();bol.querySelector('.tr').textContent=tx?'O que a Lorena ouviu: '+tx:(r.ok?'Não deu para transcrever este áudio.':'O áudio não foi enviado.');if(r.ok)h.push({role:'user',content:tx?'[áudio transcrito] '+tx:'[áudio que não deu para ouvir]'});desce()}
- if(r.ok){const alvo=pri?12000:sorte(20000,32000)+Math.min((r.texto||'').length*25,12000);await dorme(alvo-(Date.now()-t0));if(v!==vez)return}
+ if(r.ok){const alvo=pri?12000:sorte(15000,22000);await dorme(alvo-(Date.now()-t0));if(v!==vez)return}
  w.remove();const d=mostra(r);
  if(r.ok)h.push({role:'assistant',content:r.texto});else if(!au){h.pop();t.value=x}
  if(r.setor||r.nota){const e=document.createElement('details');e.className='eq';const s=document.createElement('summary');s.textContent=r.setor?'Aqui a conversa passa para a equipe ('+r.setor+'). Ver o recado que ela recebe':'Aviso interno para a equipe (a conversa segue com a Lorena). Ver o aviso';const p=document.createElement('p');p.textContent=r.nota||'Sem recado.';e.append(s,p);m.append(e)}
